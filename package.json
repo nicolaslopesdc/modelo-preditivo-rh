@@ -1,0 +1,6 @@
+{
+  "name": "turnover-ibm-tcc",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}

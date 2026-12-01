@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem vai pedir demissão?</title>
+<meta name="description" content="Como um modelo de Machine Learning estima o risco de um funcionário pedir demissão, explicado com um caso real do dataset de RH da IBM. TCC de Ciência da Computação, IESB.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topo">
+  <p>TCC de Ciência da Computação, IESB</p>
+  <a href="#simulador">Montar um perfil</a>
+</header>
+
+<main>
+  <section class="abertura">
+    <p class="ficha" id="ficha">Representante de vendas, 30 anos, um ano de casa. Ganha 80% do que recebe a maioria dos colegas de cargo e viaja com frequência.</p>
+    <h1>Qual a chance de ele pedir demissão?</h1>
+    <div class="revela" id="revela" aria-live="polite">
+      <div class="valor"><span id="revela-n">72</span><small>%</small></div>
+      <div class="regua" aria-hidden="true"><i id="revela-barra"></i><b style="left:34%"></b></div>
+      <p class="regua-leg"><span>0%</span><span>alerta a partir de 34%</span><span>100%</span></p>
+    </div>
+    <p class="desfecho">O modelo deu 72% e mandou um alerta ao RH. Ele de fato pediu demissão.</p>
+    <p class="intro">Este é um dos 1.470 funcionários do conjunto de dados de RH da IBM, uma base fictícia criada para estudos. A página mostra como o modelo do meu TCC chegou a esse número: de onde ele aprende, como foi testado e como transforma o risco em um plano para o RH. No fim, você monta um funcionário e testa o modelo.</p>
+  </section>
+
+  <section>
+    <h2>O modelo aprende com o passado</h2>
+    <p>A base registra 35 informações de cada pessoa, como idade, cargo, salário, satisfação, horas extras e viagens, e se ela saiu ou ficou. Antes de qualquer coisa, separei 30% dos funcionários e os guardei. O modelo aprende só com os outros 70%, e os guardados servem de prova final, como pessoas que ele nunca viu.</p>
+    <figure class="larga">
+      <div class="unidades" id="fig-unidades"></div>
+      <figcaption>Cada ponto representa 10 funcionários. <span class="nw"><span class="ponto saiu"></span>saiu</span> <span class="nw"><span class="ponto ficou"></span>ficou</span>. A proporção de saídas é a mesma nos dois grupos: 16%.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Um salário só diz algo comparado aos colegas</h2>
+    <p>US$ 2.033 por mês é pouco ou muito? Depende do cargo. Por isso criei 22 indicadores que colocam os números em contexto. O mais simples compara o salário de cada pessoa com o de quem tem o mesmo cargo.</p>
+    <figure class="larga">
+      <div class="fig baixa" id="fig-salarios"><svg role="img" aria-label="Salários dos representantes de vendas"></svg></div>
+      <figcaption>Salário mensal dos 52 representantes de vendas do treino. A linha marca o salário do meio do grupo, US$ 2.553. Ele recebe 80% disso.</figcaption>
+    </figure>
+    <p>E a hipótese se confirma nos dados: quem ganha bem abaixo dos colegas sai mais.</p>
+    <figure>
+      <div id="fig-renda"></div>
+      <figcaption>Proporção que saiu, no treino, conforme o salário em relação aos colegas de cargo.</figcaption>
+    </figure>
+    <details class="abrir"><summary>Ver os 22 indicadores</summary><div id="lista-ind"></div></details>
+  </section>
+
+  <section>
+    <h2>Testado quinze vezes antes de ser escolhido</h2>
+    <p>Uma única divisão dos dados pode dar sorte ou azar. Por isso dividi os dados de treino em 5 partes: o modelo aprende com 4 e é avaliado na que sobrou, até cada parte ter sido avaliada uma vez. Repeti isso 3 vezes, embaralhando os dados, o que dá 15 avaliações.</p>
+    <figure class="larga">
+      <div class="duas">
+        <div id="fig-folds"></div>
+        <div class="fig" id="fig-cv"><svg role="img" aria-label="Nota em cada uma das 15 avaliações"></svg></div>
+      </div>
+      <figcaption>À esquerda, a parte avaliada em cada rodada. À direita, a nota de cada rodada (ROC-AUC, em que 0,5 é sorteio e 1 é acerto total). A média ficou em <b id="cv-media">0,864</b>.</figcaption>
+    </figure>
+    <p>Fiz o mesmo com seis algoritmos. O mais simples, a Regressão Logística, venceu. Com cerca de mil pessoas no treino, modelos mais complexos tendem a decorar os dados em vez de aprender com eles. E o vencedor tem outra vantagem: cada peso que ele aprende vira uma frase que o RH entende.</p>
+    <figure>
+      <div id="fig-algo"></div>
+      <figcaption>Nota média nas 15 avaliações. O eixo começa em 0,80 para as diferenças ficarem visíveis.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Como o risco dele chegou a 72%</h2>
+    <p>O modelo parte de um funcionário médio, com risco de 5%. Cada característica soma ou tira pontos. Pouco tempo de carreira e salário abaixo dos colegas somam muito no caso dele; ter alguma participação acionária tira. A soma final passa por uma curva que a transforma em probabilidade.</p>
+    <div class="trocar" id="sel-calc" role="group" aria-label="Ver outro funcionário"></div>
+    <figure class="larga">
+      <div class="duas assim">
+        <div id="fig-cascata"></div>
+        <div>
+          <div class="fig" id="fig-sig"><svg role="img" aria-label="Curva que transforma a pontuação em risco"></svg></div>
+          <p class="calc-res" id="res-calc"></p>
+        </div>
+      </div>
+      <figcaption>Em vermelho, o que aumenta o risco; em cinza, o que diminui. O número ao lado indica quantas vezes aquele grupo multiplica a chance de saída.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Quando avisar o RH</h2>
+    <p>Deixar um bom profissional sair sem aviso custa mais que conversar com alguém que não pretendia sair. Considerei que perder um desligamento custa cinco vezes mais que um alarme falso e procurei o ponto de corte com menor custo total: 34%.</p>
+    <figure class="larga">
+      <div class="duas">
+        <div class="fig" id="fig-custo"><svg role="img" aria-label="Custo total para cada ponto de corte"></svg></div>
+        <div>
+          <label class="rotulo" for="lim">Avisar quando o risco passar de <b id="lim-v">34%</b></label>
+          <input type="range" id="lim" min="5" max="80" step="1" value="34">
+          <p class="lim-txt" id="lim-txt"></p>
+        </div>
+      </div>
+      <figcaption>Custo calculado no treino. Os números ao lado vêm dos 441 funcionários guardados para a prova final.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 id="t-res">Com quem nunca viu, o modelo antecipou 41 das 71 saídas</h2>
+    <p>Esta é a prova final. Dos 441 funcionários guardados, 71 pediram demissão. O modelo avisou antes em 41 casos, e de cada 10 alertas, quase 6 eram saídas reais. Quanto maior o risco que ele aponta, mais gente de fato sai.</p>
+    <figure class="larga">
+      <div class="duas">
+        <div><div class="waffle" id="fig-waffle"></div><p class="leg"><span class="nw"><span class="ponto saiu"></span>avisadas antes</span> <span class="nw"><span class="ponto ficou"></span>sem aviso</span></p></div>
+        <div id="fig-faixas"></div>
+      </div>
+      <figcaption>À esquerda, as 71 saídas. À direita, a proporção que saiu em cada faixa de risco apontada pelo modelo.</figcaption>
+    </figure>
+    <p>Na prática, o RH não precisa olhar todo mundo. Ordenando a equipe pelo risco, uma parte pequena já concentra a maioria das saídas.</p>
+    <figure class="larga">
+      <div class="fig" id="fig-ganho"><svg role="img" aria-label="Saídas encontradas conforme a parcela da equipe revisada"></svg></div>
+      <label class="rotulo" for="parc">Revisar <b id="parc-v">20%</b> da equipe, de quem tem mais risco para quem tem menos</label>
+      <input type="range" id="parc" min="5" max="100" step="5" value="20">
+      <figcaption id="t-ganho"></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Do alerta a uma conversa</h2>
+    <p>Saber quem está em risco não basta; o RH precisa saber o que fazer. Para cada alerta, uma IA generativa, o GPT-OSS 120B, recebe o perfil, o risco e os fatores que mais pesaram, e sugere três medidas, cada uma ligada a um fator. A decisão continua sendo das pessoas.</p>
+    <p>Para o representante de vendas, o plano gerado no TCC propôs um plano de desenvolvimento de seis meses, um projeto com mais responsabilidade e uma revisão da remuneração de curto prazo.</p>
+    <div class="acao">
+      <button class="btn" id="b-plano-caso" type="button">Gerar um plano novo para ele</button>
+      <div class="plano" id="plano-caso" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="simulador" id="simulador">
+    <h2>Agora, monte um funcionário</h2>
+    <p>Comece por um dos perfis abaixo e mude o que quiser. O risco é recalculado no seu aparelho a cada toque, e o perfil fica guardado se você sair da página.</p>
+    <div class="partida" id="partida"></div>
+    <div class="sim-grid">
+      <form id="form" class="form" autocomplete="off"></form>
+      <aside class="leitura" id="leitura" aria-live="polite"></aside>
+    </div>
+    <div class="acao">
+      <button class="btn" id="b-plano-perfil" type="button">Gerar plano de retenção para este perfil</button>
+      <div class="plano" id="plano-perfil" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<div class="fixa" id="fixa" aria-hidden="true"><span>Risco deste perfil</span><b id="fixa-p">–</b><a href="#leitura">detalhes</a></div>
+
+<footer>
+  <p><b>Modelagem Preditiva e Inteligência Artificial na Análise de <i>Turnover</i>: Um Estudo com o <i>Dataset</i> de RH da IBM</b></p>
+  <p>Nícolas Lopes do Carmo, com orientação de Daniel da Silva Souza. IESB, 2026.</p>
+  <p>O risco é calculado no seu navegador com os mesmos pesos do modelo do notebook (Regressão Logística com regularização L1). Dados: <i>IBM HR Analytics Employee Attrition &amp; Performance</i>, Kaggle. As associações encontradas não indicam causa.</p>
+  <p><a href="https://colab.research.google.com/drive/14Sm6ZKCB2RLwxvmjCXLRVDNRQNIYgbU9?usp=sharing" target="_blank" rel="noopener">Abrir o notebook no Google Colab</a></p>
+</footer>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
